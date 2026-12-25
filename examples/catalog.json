@@ -1,0 +1,17 @@
+{
+  "policies": [
+    {
+      "tenant_id": "tenant-red",
+      "policy_id": "policy-web",
+      "policy_version": 1,
+      "rules": {
+        "tcp": [],
+        "domains": [],
+        "internal_domains": [
+          "alpha.test",
+          "beta.test"
+        ]
+      }
+    }
+  ]
+}

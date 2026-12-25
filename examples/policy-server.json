@@ -1,0 +1,45 @@
+{
+  "cluster_id": "demo",
+  "listen": "127.0.0.1:18444",
+  "tls": {
+    "root": "/etc/anf-policy/node-root.crt",
+    "cert": "/etc/anf-policy/service.crt",
+    "key": "/etc/anf-policy/service.key"
+  },
+  "nodes": [
+    {
+      "node_id": "node-a",
+      "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "node_id": "node-b",
+      "fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "schedulers": [
+    {
+      "fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "tenants": [
+        "tenant-red"
+      ],
+      "nodes": [
+        "node-a",
+        "node-b"
+      ],
+      "policies": [
+        "policy-web"
+      ]
+    }
+  ],
+  "catalog": "/var/lib/anf-policy/catalog.json",
+  "evidence_dir": "/var/lib/anf-policy/proofs",
+  "ledger": "/var/lib/anf-policy/ledger.json",
+  "deny": [
+    "10.250.0.0/16"
+  ],
+  "internal": [
+    "10.77.0.2/32"
+  ],
+  "lease_seconds": 24,
+  "skew_seconds": 1
+}

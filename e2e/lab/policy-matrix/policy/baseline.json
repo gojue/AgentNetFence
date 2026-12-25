@@ -1,0 +1,56 @@
+{
+  "generation": 44,
+  "deny": [
+    "10.250.0.0/16"
+  ],
+  "internal": [
+    "10.77.0.2/32"
+  ],
+  "ca": {
+    "cert": "/opt/nglab-utm-live/host.crt",
+    "key": "/opt/nglab-utm-live/host.key"
+  },
+  "bindings": [
+    {
+      "vm": "vm-a",
+      "run": "boot-a",
+      "slot": {
+        "netns": "ng-slot-a",
+        "tap": "tap0",
+        "guest_ip": "10.250.1.2",
+        "guest_mac": "02:00:00:00:01:02",
+        "listen_port": 15001,
+        "dns": "10.250.1.1"
+      },
+      "rules": {
+        "tcp": [
+          {
+            "cidr": "10.77.0.2",
+            "port": 6379
+          }
+        ],
+        "internal_domains": [
+          "alpha.test"
+        ]
+      }
+    },
+    {
+      "vm": "vm-b",
+      "run": "boot-b",
+      "slot": {
+        "netns": "ng-slot-b",
+        "tap": "tap0",
+        "guest_ip": "10.250.1.2",
+        "guest_mac": "02:00:00:00:01:02",
+        "listen_port": 15001,
+        "dns": "10.250.1.1"
+      },
+      "rules": {
+        "tcp": [],
+        "internal_domains": [
+          "beta.test"
+        ]
+      }
+    }
+  ]
+}

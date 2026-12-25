@@ -1,0 +1,58 @@
+# Install only inside the dedicated slot namespace, as one transaction.
+# Reserve fwmark 0x4e47/0xffffffff for local delivery via table 1047.
+create table netdev sg_tap
+table netdev sg_tap {
+    chain validate_frame {
+        type filter hook ingress device "tap0" priority -500; policy drop;
+        ether saddr != 02:00:00:00:01:02 counter drop
+        ether type arp arp htype 1 arp ptype 0x0800 arp hlen 6 arp plen 4 arp operation { request, reply } arp saddr ether 02:00:00:00:01:02 arp saddr ip 10.250.1.2 counter accept
+        ether type != ip counter drop
+        ip saddr != 10.250.1.2 counter drop
+        ip hdrlength != 5 counter drop
+        ip frag-off & 0xbfff != 0 counter drop
+        ip daddr 10.250.1.1 udp dport 53 counter accept
+        ip protocol tcp counter accept
+        counter drop
+    }
+}
+
+create table inet sg_slot
+table inet sg_slot {
+    chain intercept_tcp {
+        ip protocol tcp tproxy ip to :15001 meta mark set 0x4e47 counter accept
+        counter drop
+    }
+
+    chain prerouting {
+        type filter hook prerouting priority mangle; policy drop;
+        iif != "tap0" counter drop
+        meta nfproto != ipv4 counter drop
+        ether saddr != 02:00:00:00:01:02 counter drop
+        ip saddr != 10.250.1.2 counter drop
+        ip daddr { 0.0.0.0/8, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/3, 10.250.1.2 } counter drop
+        ip daddr 10.250.1.1 udp dport 53 meta mark set 0 counter accept
+        ip daddr 10.250.1.1 tcp dport 53 goto intercept_tcp
+        fib daddr type { local, broadcast } counter drop
+        ip protocol tcp goto intercept_tcp
+        counter drop
+    }
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+        iif "tap0" ip saddr 10.250.1.2 ip daddr 10.250.1.1 udp dport 53 counter accept
+        iif "tap0" ip saddr 10.250.1.2 ip protocol tcp meta mark 0x4e47 socket transparent 1 counter accept
+        counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+        counter drop
+    }
+
+    chain output {
+        type filter hook output priority filter; policy drop;
+        oif "tap0" ip saddr 10.250.1.1 ip daddr 10.250.1.2 udp sport 53 counter accept
+        oif "tap0" ip daddr 10.250.1.2 ip protocol tcp counter accept
+        counter drop
+    }
+}

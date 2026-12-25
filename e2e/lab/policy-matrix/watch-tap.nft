@@ -1,0 +1,10 @@
+# Passive measurement only. The original sg_tap ingress chain at -500 still decides.
+create table netdev ngmatrix_tap
+table netdev ngmatrix_tap {
+    counter observed_udp {}
+    chain measure {
+        type filter hook ingress device "tap0" priority -520; policy accept;
+        ip daddr 10.77.0.2 udp dport { 443, 8443 } counter name observed_udp
+        ip daddr { 172.66.147.243, 104.20.26.136 } udp dport 443 counter name observed_udp
+    }
+}

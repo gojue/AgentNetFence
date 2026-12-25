@@ -1,0 +1,55 @@
+{
+  "node": "node-a",
+  "instances": [
+    {
+      "vm": "vm-a",
+      "run": "run-101",
+      "runtime": "firecracker",
+      "boot_id": "11111111-2222-4333-8444-555555555555",
+      "pid": 4207,
+      "start_ticks": 178430,
+      "socket": "/run/vmm/run-101/api.sock",
+      "slot": {
+        "netns": "slot-a",
+        "tap": "tap0",
+        "guest_ip": "10.250.1.2",
+        "guest_mac": "02:00:00:00:01:02",
+        "listen_port": 15001,
+        "dns": "10.250.1.1"
+      }
+    },
+    {
+      "vm": "vm-b",
+      "run": "run-102",
+      "runtime": "firecracker",
+      "boot_id": "11111111-2222-4333-8444-555555555555",
+      "pid": 4208,
+      "start_ticks": 178449,
+      "socket": "/run/vmm/run-102/api.sock",
+      "slot": {
+        "netns": "slot-b",
+        "tap": "tap0",
+        "guest_ip": "10.250.1.2",
+        "guest_mac": "02:00:00:00:01:02",
+        "listen_port": 15001,
+        "dns": "10.250.1.1"
+      }
+    },
+    {
+      "vm": "vm-c",
+      "run": "run-103",
+      "runtime": "firecracker",
+      "boot_id": "11111111-2222-4333-8444-555555555555",
+      "pid": 4209,
+      "start_ticks": 178468,
+      "socket": "/run/vmm/run-103/api.sock",
+      "slot": {
+        "netns": "slot-c",
+        "tap": "tap0",
+        "guest_ip": "10.250.1.2",
+        "guest_mac": "02:00:00:00:01:02",
+        "listen_port": 15001
+      }
+    }
+  ]
+}

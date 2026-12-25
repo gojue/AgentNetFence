@@ -1,0 +1,38 @@
+{
+  "node": "edge-a",
+  "generation": 1,
+  "deny": ["10.200.0.0/16", "10.250.0.0/16"],
+  "relays": ["93.184.216.34"],
+  "internal": ["10.60.0.0/16"],
+  "environments": [{
+    "name": "production",
+    "networks": ["10.60.1.0/24"],
+    "domains": ["docs.example.test"],
+    "exceptions": [{
+      "vm": "vm-a", "run": "run-101", "address": "10.60.1.10", "port": 6379,
+      "expires_at": "2030-01-01T00:00:00Z"
+    }]
+  }],
+  "bindings": [
+    {
+      "vm": "vm-a", "run": "run-101", "environment": "production",
+      "expires_at": "2030-01-01T00:00:00Z",
+      "slot": {
+        "netns": "slot-a", "tap": "tap0", "guest_ip": "10.250.1.2",
+        "guest_mac": "02:00:00:00:01:02", "listen_port": 15001, "dns": "10.250.1.1"
+      },
+      "rules": {
+        "tcp": [{"cidr": "10.60.1.10", "port": 6379}, {"cidr": "93.184.216.34", "port": 443}],
+        "internal_domains": ["docs.example.test"]
+      }
+    },
+    {
+      "vm": "vm-b", "run": "run-102", "environment": "production", "state": "warm",
+      "slot": {
+        "netns": "slot-b", "tap": "tap0", "guest_ip": "10.250.1.2",
+        "guest_mac": "02:00:00:00:01:02", "listen_port": 15001
+      },
+      "rules": {}
+    }
+  ]
+}

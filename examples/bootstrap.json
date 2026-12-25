@@ -1,0 +1,21 @@
+{
+  "node": "node-a",
+  "url": "https://127.0.0.1:18444/v2/current",
+  "min_generation": 1,
+  "tls": {
+    "root": "/etc/anf/control/service-root.crt",
+    "cert": "/etc/anf/control/node-a.crt",
+    "key": "/etc/anf/control/node-a.key"
+  },
+  "ca": {
+    "cert": "/etc/anf/proxy/intermediate.pem",
+    "key": "/etc/anf/proxy/intermediate.key",
+    "trust": "/etc/anf/proxy/authorization.json"
+  },
+  "deny": [
+    "10.250.0.0/16"
+  ],
+  "internal": [
+    "10.77.0.2/32"
+  ]
+}

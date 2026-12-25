@@ -1,0 +1,22 @@
+Port 22
+AddressFamily inet
+ListenAddress 127.0.0.1
+HostKey /etc/ssh/ssh_host_ed25519_key
+PermitRootLogin prohibit-password
+AllowUsers root
+AuthenticationMethods publickey
+AuthorizedKeysFile /root/.ssh/authorized_keys
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+UsePAM no
+UseDNS no
+PermitUserEnvironment no
+PermitTunnel no
+DisableForwarding yes
+X11Forwarding no
+PrintMotd no
+PrintLastLog no
+LoginGraceTime 30
+Subsystem sftp internal-sftp

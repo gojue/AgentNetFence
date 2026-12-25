@@ -1,0 +1,11 @@
+# Read-only tuple counters inside ng-edge. No firewall rule in the host default namespace.
+create table inet ngmatrix
+table inet ngmatrix {
+    counter edge_syn {}
+    counter edge_udp {}
+    chain evidence {
+        type filter hook output priority -160; policy accept;
+        oifname "uplink" ip protocol tcp tcp flags & (syn | ack) == syn counter name edge_syn
+        oifname "uplink" ip protocol udp counter name edge_udp
+    }
+}
