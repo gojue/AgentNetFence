@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml"><img alt="AgentNetFence CI" src="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml/badge.svg?branch=master&amp;event=push" /></a>
-  <a href="https://github.com/gojue/AgentNetFence/releases"><img alt="Latest stable release" src="https://badgen.net/github/release/gojue/AgentNetFence/stable" /></a>
+  <a href="https://github.com/gojue/AgentNetFence/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/gojue/AgentNetFence?display_name=tag&amp;sort=semver" /></a>
   <a href="go.mod"><img alt="Go version" src="https://img.shields.io/github/go-mod/go-version/gojue/AgentNetFence" /></a>
   <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/github/license/gojue/AgentNetFence" /></a>
 </p>
@@ -23,21 +23,9 @@ Control which destinations and APIs each sandbox run can access. When an AI agen
 
 Even an agent with root access inside a sandbox is subject to the egress policy on the trusted Linux host. Access is denied by default. Platform deny rules take priority. Firecracker runs unmodified. Applications need no proxy settings.
 
-```mermaid
-flowchart LR
-    A["Sandbox A · 10.250.1.2"] --> PA["Host · Policy A"]
-    B["Sandbox B · 10.250.1.2"] --> PB["Host · Policy B"]
-    PA --> DB["Database and documentation site"]
-    PB --> Web["Only fetch.example.test"]
-    PA -. Deny .-> Deny["Restricted networks"]
-    PB -. Deny .-> Deny
-    classDef allow fill:#dcfce7,stroke:#15803d,color:#14532d
-    classDef block fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
-    class DB,Web allow
-    class Deny block
-```
+[![Sandbox A can reach a database and a documentation site. Sandbox B can reach fetch.example.test. Both share the same IP and MAC, and both are denied access to restricted networks.](images/agentnetfence-product-en.svg)](images/agentnetfence-product-en.svg)
 
-[Two sandboxes can share an IP](examples/slots.json) and still have different permissions. In a [Linux test](docs/development/testing.md#linux-接管与撤权验证记录), revoking one database port in A **closed 8 connections while 6 others in A and all 12 in B stayed open**.
+The diagram shows a subset of the [sample rules](examples/slots.json). The two sandboxes have different permissions despite sharing an IP and MAC address. In a [Linux test](docs/development/testing.md#linux-接管与撤权验证记录), revoking one database port in A **closed 8 connections while 6 others in A and all 12 in B stayed open**.
 
 ## Use cases
 
@@ -51,7 +39,7 @@ flowchart LR
 
 ## Core features
 
-**Credential injection and key echo protection.** [One sandbox can use several credentials](examples/credentials.json). For each request, the host checks the run, destination and API permissions. It verifies the upstream HTTPS certificate before adding that site's credential to the request headers.
+**Credential injection and key echo protection.** The [multi-site example](examples/credentials.json) gives one sandbox three independent credentials. For each request, the host checks the run, destination and API permissions. It verifies the upstream HTTPS certificate before adding that site's credential to the request headers.
 
 ```mermaid
 flowchart LR
@@ -70,6 +58,15 @@ The proxy checks responses for the key it injected. It checks [JSON and text](do
 
 - **Network and API access control.** Allow TCP ports on specific IPv4 networks, or specify domains, wildcards, HTTP methods and paths. The destination still checks business permissions.
 - **Revocation and auditing.** Recheck open connections on policy changes and close those that lose access or cannot be verified. Trace denials by run and request.
+
+<details>
+<summary>See how the Linux host intercepts traffic and enforces policy</summary>
+
+[![The host binds a policy to a VM and run, checks ingress at the dedicated TAP and evaluates the destination IP, port and hostname.](images/agentnetfence-architecture-en.svg)](images/agentnetfence-architecture-en.svg)
+
+Platform deny rules take priority. A matching TCP grant permits direct relay. Hostname and API checks apply to HTTP on port 80 and HTTPS on port 443 when no TCP grant matches. [Follow the traffic path](docs/guide.md#from-sandbox-to-destination)
+
+</details>
 
 > **Deployment requirements.** You need control of the Linux host and sandbox network. HTTPS inspection requires clients to trust the proxy CA. An external system issues and rotates credentials. **A run with credential injection can reach only its bound HTTPS sites and cannot connect directly to Redis.** Lab tests cover Firecracker. Production capacity remains unverified. [Scope and limits](docs/guide.md#scope-and-limits)
 
@@ -90,11 +87,47 @@ OpenSandbox refers to Fast Sandbox. Third-party entries reflect public documenta
 
 ## Quick start
 
-From the repository root, use Go 1.26 or later to preview credential injection for three sites. Then compare read and delete permissions in a [separate product API example](examples/api.json). These offline checks leave networking unchanged and need no target connection or secret.
+Run `uname -m` on Linux. Under **Assets** in the [latest release](https://github.com/gojue/AgentNetFence/releases/latest), pick the archive for your CPU. Download it and [SHA256SUMS](https://github.com/gojue/AgentNetFence/releases/latest/download/SHA256SUMS) into the same empty directory. The included examples run offline without Go, root access or real credentials.
+
+| `uname -m` | Archive name ends with |
+|---|---|
+| `x86_64` | `-linux-amd64.tar.gz` |
+| `aarch64` or `arm64` | `-linux-arm64.tar.gz` |
+
+<details>
+<summary>Use curl to detect your CPU and download the latest release</summary>
 
 ```sh
-go build -mod=readonly -o ./anf ./cmd/anf
+(
+  set -eu
+  case "$(uname -m)" in
+    x86_64) arch=amd64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) echo "Unsupported CPU: $(uname -m)" >&2; exit 1 ;;
+  esac
+  releases=https://github.com/gojue/AgentNetFence/releases
+  page=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$releases/latest")
+  tag=${page##*/}
+  url="$releases/download/$tag"
+  curl -fSLO "$url/agentnetfence-$tag-linux-$arch.tar.gz"
+  curl -fSLO "$url/SHA256SUMS"
+)
+```
+
+</details>
+
+In the download directory, verify and extract the archive, then preview [credential injection for three sites](examples/credentials.json).
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS &&
+tar -xzf agentnetfence-*-linux-*.tar.gz &&
+cd agentnetfence-*-linux-*/ &&
 ./anf preview --config examples/credentials.json
+```
+
+The `managed` list shows the API permissions, injection method and response mode for each site. From the extracted directory, try the [product catalog example](examples/api.json) to compare two requests to the same path.
+
+```sh
 for method in GET DELETE
 do
   ./anf decide --config examples/api.json --vm vm-a \
@@ -103,9 +136,9 @@ do
 done
 ```
 
-The `managed` list shows each site’s API permissions, injection method and response mode. For the product API, `GET` returns `allow_domain` and `DELETE` returns `deny`.
+`GET` returns `allow_domain` and `DELETE` returns `deny`. These checks leave host networking unchanged and never contact the target service.
 
-[Multi-site credentials](docs/guide.md#credential-injection) · [Deployment](docs/guide.md#architecture-and-deployment) · [Test results](docs/guide.md#verification) · [Developer guide](docs/guide.md#documentation-and-development) · [E2E tests](e2e/README.md)
+[Build from source](docs/guide.md#build-from-source) · [Multi-site credentials](docs/guide.md#credential-injection) · [Deployment](docs/guide.md#architecture-and-deployment) · [Test results](docs/guide.md#verification) · [Developer guide](docs/guide.md#documentation-and-development) · [E2E tests](e2e/README.md)
 
 ## License
 

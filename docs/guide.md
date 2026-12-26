@@ -2,13 +2,13 @@
 
 **Network Firewall and Credential Protection for Agent Sandboxes**
 
-[Home](../README.md) · [简体中文](guide-zh_hans.md) · [Architecture and deployment](#architecture-and-deployment) · [Scope and limits](#scope-and-limits) · [Verification](#verification) · [Documentation and development](#documentation-and-development)
+[Home](../README.md) · [汉字](guide-zh_hans.md) · [Architecture and deployment](#architecture-and-deployment) · [Scope and limits](#scope-and-limits) · [Verification](#verification) · [Build from source](#build-from-source) · [Documentation and development](#documentation-and-development)
 
 ## Architecture and deployment
 
 ### From sandbox to destination
 
-The platform gives each microVM run a dedicated network namespace and TAP interface. The host identifies a run by the VMM process and its dedicated TAP interface. Reusing an IP, MAC address or image does not transfer permissions. [Example policy](../examples/slots.json) · [Two sandboxes with the same IP](../images/agentnetfence-product.png) · [SVG](../images/agentnetfence-product.svg)
+The platform gives each microVM run a dedicated network namespace and TAP interface. The host identifies a run by the VMM process and its dedicated TAP interface. Reusing an IP, MAC address or image does not transfer permissions. [Example policy](../examples/slots.json) · [Two sandboxes with the same IP](../images/agentnetfence-product-en.svg)
 
 ```mermaid
 flowchart TD
@@ -28,7 +28,7 @@ flowchart TD
 2. **Check the destination.** Platform deny rules take priority. A matching IPv4 and TCP port grant allows arbitrary application traffic, including other sites sharing that address and port.
 3. **Check individual requests.** HTTP on port 80 and HTTPS on port 443 without a matching TCP grant can proceed to domain checks. The host resolves the name independently, verifies every candidate address and checks the hostname and any API rules per request. Failed checks stop the request.
 
-[Architecture and failures](architecture.md) · [Runtime identity](deployment/runtime.md) · [Linux prerequisites](../CLI.md#linux-接入边界) · [Network diagram](../images/agentnetfence-architecture.png) · [SVG](../images/agentnetfence-architecture.svg)
+[Architecture and failures](architecture.md) · [Runtime identity](deployment/runtime.md) · [Linux prerequisites](../CLI.md#linux-接入边界) · [Network diagram](../images/agentnetfence-architecture-en.svg)
 
 ### Choose a deployment model
 
@@ -111,6 +111,19 @@ Use these results to plan your own acceptance tests. Each row describes a differ
 | Can a paused sandbox change hosts? | [Two-host tests on December 25, 2026](development/testing.md#v2-双宿主生命周期验收) used two UTM Ubuntu ARM64 hosts and Firecracker. Both CA trust models passed memory restore and disk cold boot. A fifth test destroyed a paused sandbox. All 5 passed, including 4 actual host changes. |
 
 **Still to validate.** Real E2B integration, [cloud image migration](development/requirements.md#证书与跨宿主恢复验收) and production capacity remain open. The [load tests](../e2e/lab/pressure.md) exercise isolation when a run exhausts its budget. Measure throughput, concurrency, HTTPS overhead, time to first SSE event and revocation latency under your own workload.
+
+## Build from source
+
+On Linux, you can [download a prebuilt binary](../README.md#quick-start). To modify the code or preview policies offline on macOS, install Git and Go 1.26 or later.
+
+```sh
+git clone https://github.com/gojue/AgentNetFence.git
+cd AgentNetFence
+go build -mod=readonly -o ./anf ./cmd/anf
+./anf preview --config examples/credentials.json
+```
+
+Run the [API access checks](../README.md#quick-start) from the repository root. To build Linux binaries on macOS, see the [cross-compilation commands](../CLI.md#复核与构建). Intercepting sandbox traffic requires a Linux host.
 
 ## Documentation and development
 

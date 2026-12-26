@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml"><img alt="持续集成" src="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml/badge.svg?branch=master&amp;event=push" /></a>
-  <a href="https://github.com/gojue/AgentNetFence/releases"><img alt="最新正式版本" src="https://badgen.net/github/release/gojue/AgentNetFence/stable" /></a>
+  <a href="https://github.com/gojue/AgentNetFence/releases/latest"><img alt="最新正式版本" src="https://img.shields.io/github/v/release/gojue/AgentNetFence?display_name=tag&amp;sort=semver" /></a>
   <a href="go.mod"><img alt="Go 版本" src="https://img.shields.io/github/go-mod/go-version/gojue/AgentNetFence" /></a>
   <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/github/license/gojue/AgentNetFence" /></a>
 </p>
@@ -23,21 +23,9 @@
 
 即使 Agent 在沙箱内有 root 权限，可信 Linux 宿主仍能按每次运行独立执行出站策略。默认拒绝，平台禁区优先。无需修改 Firecracker，应用也无需配置代理地址。
 
-```mermaid
-flowchart LR
-    A["沙箱 A · 10.250.1.2"] --> PA["宿主 · 策略 A"]
-    B["沙箱 B · 10.250.1.2"] --> PB["宿主 · 策略 B"]
-    PA --> DB["允许访问数据库和文档站"]
-    PB --> Web["仅允许 fetch.example.test"]
-    PA -. 拒绝 .-> Deny["平台禁区"]
-    PB -. 拒绝 .-> Deny
-    classDef allow fill:#dcfce7,stroke:#15803d,color:#14532d
-    classDef block fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
-    class DB,Web allow
-    class Deny block
-```
+[![两个沙箱共用相同的 IP 和 MAC。沙箱 A 可访问数据库和文档站，B 可访问 fetch 站点，平台禁区对两者都生效。](images/agentnetfence-product.png)](images/agentnetfence-product.svg)
 
-[示例中的两个沙箱](examples/slots.json)使用相同的 IP，权限仍然独立。在一次 [Linux 撤权实验](docs/development/testing.md#linux-接管与撤权验证记录)中，撤销 A 对一个数据库端口的访问后，**8 条失权连接关闭，A 的另外 6 条和 B 的 12 条连接无需重连**。
+图中展示了[示例策略](examples/slots.json)的部分规则。即使两个沙箱使用相同的 IP 和 MAC，宿主也能分别授权。在一次 [Linux 撤权实验](docs/development/testing.md#linux-接管与撤权验证记录)中，撤销 A 对一个数据库端口的访问后，**8 条失权连接关闭，A 的另外 6 条和 B 的 12 条连接无需重连**。
 
 ## 应用场景
 
@@ -51,7 +39,7 @@ flowchart LR
 
 ## 核心能力
 
-**凭据注入与密钥回显防护**　[同一个沙箱可以使用多套凭据](examples/credentials.json)。宿主逐请求核对运行、目标域名和 API 权限，验证上游 HTTPS 证书后才把对应凭据写入请求头。
+**凭据注入与密钥回显防护**　[多站点示例](examples/credentials.json)展示了一个沙箱如何使用三套独立凭据。宿主逐请求核对运行、目标域名和 API 权限，验证上游 HTTPS 证书后才把对应凭据写入请求头。
 
 ```mermaid
 flowchart LR
@@ -70,6 +58,15 @@ flowchart LR
 
 - **网络与 API 访问控制**　可限定 IPv4 网段和 TCP 端口，也可按域名、通配符、HTTP 方法和路径授权。业务权限仍由目标服务校验。
 - **动态撤权与审计**　按新策略复核已有连接，关闭失权或无法确认的连接。可按运行和请求追查拒绝原因。
+
+<details>
+<summary>查看 Linux 宿主如何接管流量并执行策略</summary>
+
+[![宿主按 VM 和运行标识绑定策略，在独占 TAP 校验流量，再按目标地址、端口和站名决定是否转发。](images/agentnetfence-architecture.png)](images/agentnetfence-architecture.svg)
+
+平台禁区优先。目标已获 TCP 直连许可时，流量直接中继。未命中直连许可时，宿主才对 HTTP（80）和 HTTPS（443）请求检查域名和 API 权限。[详细判定流程](docs/guide-zh_hans.md#从沙箱到目标服务)
+
+</details>
 
 > **选型前提**　需控制 Linux 宿主和沙箱网络。检查 HTTPS 需客户端信任代理 CA。凭据由外部系统签发和轮换。启用凭据注入后，**该运行只允许访问已绑定的 HTTPS 站点，不能同时直连 Redis**。已在 Firecracker 实验环境验证，生产规模待测。[适用范围与限制](docs/guide-zh_hans.md#适用范围与限制)
 
@@ -90,11 +87,47 @@ OpenSandbox 指 Fast Sandbox。第三方结论限于 2026-12-25 核对的公开�
 
 ## 快速开始
 
-在仓库根目录使用 Go 1.26 或更高版本。先预览三个站点的凭据注入配置，再用[商品接口示例](examples/api.json)比较读写权限。离线演算不读取密钥、不访问目标、不修改网络。
+在 Linux 上运行 `uname -m` 查看架构。打开[最新发布页](https://github.com/gojue/AgentNetFence/releases/latest)，从 **Assets** 中下载对应的二进制包和 [SHA256SUMS](https://github.com/gojue/AgentNetFence/releases/latest/download/SHA256SUMS)，放在同一个空目录。包内自带示例，离线试用无需 Go、root 权限或真实密钥。
+
+| `uname -m` | 压缩包文件名后缀 |
+|---|---|
+| `x86_64` | `-linux-amd64.tar.gz` |
+| `aarch64` 或 `arm64` | `-linux-arm64.tar.gz` |
+
+<details>
+<summary>用 curl 自动识别架构并下载最新正式版</summary>
 
 ```sh
-go build -mod=readonly -o ./anf ./cmd/anf
+(
+  set -eu
+  case "$(uname -m)" in
+    x86_64) arch=amd64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) echo "Unsupported CPU: $(uname -m)" >&2; exit 1 ;;
+  esac
+  releases=https://github.com/gojue/AgentNetFence/releases
+  page=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$releases/latest")
+  tag=${page##*/}
+  url="$releases/download/$tag"
+  curl -fSLO "$url/agentnetfence-$tag-linux-$arch.tar.gz"
+  curl -fSLO "$url/SHA256SUMS"
+)
+```
+
+</details>
+
+在下载目录中校验并解压，然后预览[三个站点的凭据注入配置](examples/credentials.json)。
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS &&
+tar -xzf agentnetfence-*-linux-*.tar.gz &&
+cd agentnetfence-*-linux-*/ &&
 ./anf preview --config examples/credentials.json
+```
+
+输出中的 `managed` 列出各站点的 API 权限、注入方式和响应模式。接着在解压后的目录中，换用[商品接口示例](examples/api.json)，对比同一路径的两种请求。
+
+```sh
 for method in GET DELETE
 do
   ./anf decide --config examples/api.json --vm vm-a \
@@ -103,9 +136,9 @@ do
 done
 ```
 
-预览结果的 `managed` 列出每个站点的 API 权限、注入方式和响应模式。商品接口的 `GET` 返回 `allow_domain`，`DELETE` 返回 `deny`。
+`GET` 返回 `allow_domain`，`DELETE` 返回 `deny`。以上演算不连接目标服务，也不修改宿主网络。
 
-[多站点凭据配置](docs/features/credentials.md#同一沙箱访问多个服务) · [部署步骤](docs/guide-zh_hans.md#架构与部署) · [验证结果](docs/guide-zh_hans.md#验证结果) · [开发指南](docs/guide-zh_hans.md#文档与开发指南) · [E2E 测试](e2e/README.md)
+[从源码构建](docs/guide-zh_hans.md#从源码构建) · [多站点凭据配置](docs/features/credentials.md#同一沙箱访问多个服务) · [部署步骤](docs/guide-zh_hans.md#架构与部署) · [验证结果](docs/guide-zh_hans.md#验证结果) · [开发指南](docs/guide-zh_hans.md#文档与开发指南) · [E2E 测试](e2e/README.md)
 
 ## 许可证
 

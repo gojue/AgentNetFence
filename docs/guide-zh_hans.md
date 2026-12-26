@@ -2,7 +2,7 @@
 
 **面向 Agent 沙箱的网络防火墙与凭据保护服务**
 
-[中文首页](../README-zh_hans.md) · [English](guide.md) · [架构与部署](#架构与部署) · [适用范围与限制](#适用范围与限制) · [验证结果](#验证结果) · [文档与开发指南](#文档与开发指南)
+[中文首页](../README-zh_hans.md) · [English](guide.md) · [架构与部署](#架构与部署) · [适用范围与限制](#适用范围与限制) · [验证结果](#验证结果) · [从源码构建](#从源码构建) · [文档与开发指南](#文档与开发指南)
 
 ## 架构与部署
 
@@ -83,6 +83,19 @@
 | 跨宿主迁移 | [2026-12-25 双宿主验收](development/testing.md#v2-双宿主生命周期验收)使用两台 UTM Ubuntu ARM64 和 Firecracker。两种 CA 信任模式分别完成内存恢复、磁盘冷启动，另验暂停后直接销毁。共 5 组通过，其中 4 组实际换主 |
 
 **仍需实测**　真实 E2B、[云端镜像跨机恢复](development/requirements.md#证书与跨宿主恢复验收)和生产规模尚未验收。现有[压力实验](../e2e/lab/pressure.md)验证预算耗尽时的隔离。部署前应以自身负载测量吞吐量、并发上限、HTTPS 额外延迟、SSE 首事件延迟和撤权耗时。
+
+## 从源码构建
+
+Linux 用户可直接[下载预编译包](../README-zh_hans.md#快速开始)。如需修改源码，或在 macOS 上离线预览策略，请准备 Git 和 Go 1.26 或更高版本。
+
+```sh
+git clone https://github.com/gojue/AgentNetFence.git
+cd AgentNetFence
+go build -mod=readonly -o ./anf ./cmd/anf
+./anf preview --config examples/credentials.json
+```
+
+继续在仓库根目录运行[快速开始中的 API 权限演算](../README-zh_hans.md#快速开始)。如需在 macOS 上为 Linux 编译，参阅[交叉编译命令](../CLI.md#复核与构建)。实际接管沙箱流量需要 Linux 宿主。
 
 ## 文档与开发指南
 
