@@ -1,6 +1,6 @@
 # MITM 证书管理与沙箱信任
 
-[项目首页](../README-zh_hans.md) · [服务架构](architecture.md#三项核心服务) · [策略控制面](policy-server.md) · [宿主数据面](data-plane.md) · [验收矩阵](requirements.md#证书与跨宿主恢复验收)
+[项目首页](../../README-zh_hans.md) · [服务架构](../architecture.md#三项核心服务) · [策略控制面](policy-server.md) · [宿主数据面](data-plane.md) · [验收矩阵](../development/requirements.md#证书与跨宿主恢复验收)
 
 **同一信任域默认共用一个 ANF 专用一级根 CA，每台宿主独立持有二级 CA 证书和对应私钥。** 云端保存的沙箱镜像只需预置根 CA 公共证书。沙箱从 A 移到 B 后，B 用自己的密钥签发新站点证书。只要信任域和有效根未变，受管应用可以直接验证新链，无需从 A 取回密钥。
 
@@ -24,7 +24,7 @@ flowchart TB
 |---|---|---|
 | 一级根 → 宿主中间 CA | 平台离线根或受控签发设备。每个环境按信任边界分域 | 平台先核准节点身份和 CSR，再校验签发链和证书用途。宿主读取本机授权 |
 | 宿主中间 CA → 站点叶证书 | 中间私钥留在本机。`anf` 为每个站点生成临时叶密钥，从签发时刻起最多再用 15 分钟，截止时间不晚于中间证书到期 | guest 校验站名、有效期与证书链。握手发送叶证书和当前宿主的中间证书 |
-| `anf` → 真实站点 | 真实站点自行管理 | 直连时宿主用原站名与上游信任库验证对端，代发时由[可信末跳](exits.md)承担。不能将代理根当作业务源站根 |
+| `anf` → 真实站点 | 真实站点自行管理 | 直连时宿主用原站名与上游信任库验证对端，代发时由[可信末跳](../features/exits.md)承担。不能将代理根当作业务源站根 |
 | `anf` ↔ `anf-policy` | 控制面、节点分别持有专用管理叶证书和私钥 | [管理 mTLS](policy-server.md) 使用独立信任根。节点管理证书、运行身份材料和代理签发密钥不得复用 |
 
 仅 HTTPS **域名检查路径**会动态签发。显式的 IP 加 TCP 443 授权直接中继，不展示 ANF 证书，同 IP 的其他站点也可能可达。验证 MITM 前先排除这种重叠。TLS 检查失败时禁止退回透传。guest 拥有 root 权限，可以自行改信任库，宿主始终独立执行默认拒绝、禁区和运行授权。
@@ -192,17 +192,17 @@ openssl verify -purpose sslserver -verify_hostname service.example.test \
 openssl x509 -in /etc/anf/proxy/intermediate.pem -outform DER | openssl dgst -sha256
 ```
 
-[签发器](../internal/issuer/issuer.go)检查证书、配对私钥、CA 用途和有效期。配置授权文件后，[归属核验](../internal/issuer/trust.go)每次重新打开本地文件，不缓存通过结果。程序不主动联网查询 OCSP 或 CRL，也不替平台验证中间证书到根的签发链。未配置 `ca.trust` 的兼容模式缺少节点指纹绑定和本地吊销检查。启用后，后续快照不能直接删除该要求。
+[签发器](../../internal/issuer/issuer.go)检查证书、配对私钥、CA 用途和有效期。配置授权文件后，[归属核验](../../internal/issuer/trust.go)每次重新打开本地文件，不缓存通过结果。程序不主动联网查询 OCSP 或 CRL，也不替平台验证中间证书到根的签发链。未配置 `ca.trust` 的兼容模式缺少节点指纹绑定和本地吊销检查。启用后，后续快照不能直接删除该要求。
 
 ## 轮换与故障处理
 
 | 事件 | 平台操作 | 必须确认 |
 |---|---|---|
-| 同域 A → B | 先让 A 的旧运行失权，再按[跨宿主恢复顺序](architecture.md#从云端恢复到另一台宿主)激活 B。B 使用自己的签发授权 | 统一根模式复用有效根，单宿主模式更换锚。两种模式都要重新握手，禁止复用旧流 |
+| 同域 A → B | 先让 A 的旧运行失权，再按[跨宿主恢复顺序](../architecture.md#从云端恢复到另一台宿主)激活 B。B 使用自己的签发授权 | 统一根模式复用有效根，单宿主模式更换锚。两种模式都要重新握手，禁止复用旧流 |
 | 中间证书正常轮换 | 本机生成新密钥，重新审批，准备新文件和新授权。受管应用先具备切换条件 | 同根模式核验新链，单宿主模式隔离切换并核验旧锚失效。关闭受影响的旧连接，重新检查其他运行 |
 | 根轮换 | 先发布含新旧根的过渡信任包，再分批换发中间 CA。对长期离线镜像登记最低可接受的信任版本 | 到期移除旧根并清空遗留客户端缓存。只含旧根的云端快照须先离线修复或隔离重建。根泄露时不能继续双信任 |
 | 中间密钥疑似泄露 | 平台先隔离节点和旧出口，停止签发及分配，撤销本地授权并更换密钥 | **本地撤权不等于客户端吊销。** 同根客户端可能继续接受该中间 CA 签发的链。按实际客户端能力分发显式禁信或经验证的吊销策略，无法保障时隔离受影响域并切换到新根 |
-| 错误归属、过期、撤销或时钟异常 | 撤销时原子发布带 `"revoked": true` 的完整授权文件。保留内核默认拒绝，修复后以更高版本恢复 | [监测器](../internal/node/trust.go)独立于策略拉取，等待间隔最长 1 秒并考虑较早截止时间。实际延迟还包括调度和读取。共享信任失效会关闭同一 `anf` 进程的所有运行，包括使用四层授权的邻居 |
+| 错误归属、过期、撤销或时钟异常 | 撤销时原子发布带 `"revoked": true` 的完整授权文件。保留内核默认拒绝，修复后以更高版本恢复 | [监测器](../../internal/node/trust.go)独立于策略拉取，等待间隔最长 1 秒并考虑较早截止时间。实际延迟还包括调度和读取。共享信任失效会关闭同一 `anf` 进程的所有运行，包括使用四层授权的邻居 |
 
 管理客户端和签发器按公钥的 SubjectPublicKeyInfo 摘要检查密钥复用。`ca.trust` 绑定完整中间证书，重新签发同一公钥也要更新授权。建议在受控的新目录准备成套文件，使用不同路径切换。本地模式用更高版本的完整快照，远程模式变更本地路径需受控重启，保留节点状态并发布更高版本。切换签发身份后不沿用旧叶证书缓存。失败时禁止退回旧密钥、旧快照或直连。
 
@@ -212,6 +212,6 @@ openssl x509 -in /etc/anf/proxy/intermediate.pem -outform DER | openssl dgst -sh
 go test -race -count=3 -run 'Test(VerifyHostTrust|TrustFileAdmission|TrustRotationAndKeyIdentity|CertificateScope)' ./internal/issuer
 ```
 
-[签发器测试](../internal/issuer/issuer_test.go)和[授权测试](../internal/issuer/trust_test.go)使用合成证书，检查链内容、错误归属、期限、撤销、文件替换、权限和密钥复用。[节点监测测试](../internal/node/trust_test.go)检查运行中失效。[信任交接测试](../internal/issuer/trust_handoff_test.go)执行两种模式的 8 次 TLS 握手。[双宿主实机实验](../e2e/lab/cluster/README.md)另用 Firecracker 恢复内存与数据盘，并用两种方式复核实际叶证书。结果见[验收记录](testing.md#v2-双宿主生命周期验收)。真实镜像分发、跨物理机迁移与应用内信任交接仍须按[验收矩阵](requirements.md#证书与跨宿主恢复验收)执行。
+[签发器测试](../../internal/issuer/issuer_test.go)和[授权测试](../../internal/issuer/trust_test.go)使用合成证书，检查链内容、错误归属、期限、撤销、文件替换、权限和密钥复用。[节点监测测试](../../internal/node/trust_test.go)检查运行中失效。[信任交接测试](../../internal/issuer/trust_handoff_test.go)执行两种模式的 8 次 TLS 握手。[双宿主实机实验](../../e2e/lab/cluster/README.md)另用 Firecracker 恢复内存与数据盘，并用两种方式复核实际叶证书。结果见[验收记录](../development/testing.md#v2-双宿主生命周期验收)。真实镜像分发、跨物理机迁移与应用内信任交接仍须按[验收矩阵](../development/requirements.md#证书与跨宿主恢复验收)执行。
 
 证书链与信任锚的定义见 [RFC 5280 第 6 节](https://www.rfc-editor.org/rfc/rfc5280.html#section-6) 和 [TLS 1.3 证书消息](https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.2)。命令和平台差异见 [OpenSSL 的 CA 扩展](https://docs.openssl.org/3.0/man5/x509v3_config/)、[部分链校验](https://docs.openssl.org/3.0/man1/openssl-verification-options/)及 [Debian 信任库更新](https://manpages.debian.org/bookworm/ca-certificates/update-ca-certificates.8.en.html)。

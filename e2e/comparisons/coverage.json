@@ -1,0 +1,838 @@
+{
+  "T01": {
+    "tests": [
+      {
+        "file": "internal/runtimeid/owner_test.go",
+        "name": "TestOwnerPinRetainsAssignment"
+      },
+      {
+        "file": "internal/ingress/plan_test.go",
+        "name": "TestPreflightNeverChangesConflictingSlot"
+      },
+      {
+        "file": "internal/ingress/plan_test.go",
+        "name": "TestVerifyRejectsDriftWithoutReinstall"
+      },
+      {
+        "file": "internal/node/managed_test.go",
+        "name": "TestManagedReadbackBeforeActivation"
+      }
+    ],
+    "samples": {
+      "原同类": [
+        "O004",
+        "O009"
+      ],
+      "原异义": [
+        "C003",
+        "C068",
+        "C069",
+        "C070",
+        "O017",
+        "O025",
+        "O026",
+        "E001",
+        "E002"
+      ],
+      "关键断言": [
+        "C008"
+      ],
+      "部分相关": [
+        "C002",
+        "C006",
+        "C007",
+        "C011",
+        "E004",
+        "O063"
+      ],
+      "缺专项": [
+        "C036",
+        "C073",
+        "C074",
+        "C075",
+        "E079"
+      ]
+    }
+  },
+  "T02": {
+    "tests": [
+      {
+        "file": "internal/policy/preview_test.go",
+        "name": "TestPreviewAgainstRoute"
+      },
+      {
+        "file": "internal/policy/preview_test.go",
+        "name": "TestPreviewMergedExclusions"
+      },
+      {
+        "file": "internal/node/rollout_test.go",
+        "name": "TestRolloutDiff"
+      },
+      {
+        "file": "internal/proxy/revoke_test.go",
+        "name": "TestSessionsSelectiveRevoke"
+      }
+    ],
+    "samples": {
+      "原同类": [
+        "C001",
+        "O001",
+        "O039",
+        "E005",
+        "E014",
+        "E018",
+        "E020",
+        "E023",
+        "E030"
+      ],
+      "原异义": [
+        "C005",
+        "C012",
+        "C016",
+        "C056",
+        "C057",
+        "C061",
+        "C062",
+        "C095",
+        "C102",
+        "O011",
+        "O055",
+        "O057",
+        "E006",
+        "E010",
+        "E011",
+        "E012",
+        "E016",
+        "E017",
+        "E019",
+        "E021",
+        "E081"
+      ],
+      "关键断言": [
+        "E022"
+      ],
+      "部分相关": [
+        "C004",
+        "E007",
+        "E008",
+        "E013",
+        "E015",
+        "E076",
+        "O010",
+        "O072"
+      ],
+      "缺专项": []
+    }
+  },
+  "T03": {
+    "tests": [
+      {
+        "file": "internal/resolver/resolver_test.go",
+        "name": "TestResolverE2E"
+      },
+      {
+        "file": "internal/proxy/resolver_test.go",
+        "name": "TestResolverGatewayE2E"
+      },
+      {
+        "file": "internal/node/delta_test.go",
+        "name": "TestResolverBinding"
+      },
+      {
+        "file": "internal/node/scope_test.go",
+        "name": "TestControlledDNSPreview"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [
+        "C015",
+        "C024",
+        "C025",
+        "C041",
+        "C044",
+        "C046",
+        "O013",
+        "O052",
+        "O099",
+        "O100",
+        "E026",
+        "E027",
+        "E028",
+        "E031",
+        "E032",
+        "E046"
+      ],
+      "关键断言": [
+        "O054",
+        "O101",
+        "E033"
+      ],
+      "部分相关": [
+        "C023",
+        "C042",
+        "C043",
+        "C048",
+        "O051",
+        "O053"
+      ],
+      "缺专项": [
+        "C017",
+        "C047",
+        "O073"
+      ]
+    }
+  },
+  "T04": {
+    "tests": [
+      {
+        "file": "internal/proxy/https_test.go",
+        "name": "TestHTTPSGateway"
+      },
+      {
+        "file": "internal/proxy/http2_test.go",
+        "name": "TestHTTP2RejectCleartext"
+      },
+      {
+        "file": "internal/proxy/gateway_test.go",
+        "name": "TestHTTPOnlyDomainAndEveryRequest"
+      }
+    ],
+    "samples": {
+      "原同类": [
+        "C055",
+        "E024"
+      ],
+      "原异义": [
+        "C009",
+        "C010",
+        "C039",
+        "C052",
+        "C053",
+        "C063",
+        "C064",
+        "C065",
+        "C097",
+        "C101",
+        "O087",
+        "E073"
+      ],
+      "关键断言": [
+        "O080"
+      ],
+      "部分相关": [
+        "O024"
+      ],
+      "缺专项": [
+        "O056",
+        "O081"
+      ]
+    }
+  },
+  "T05": {
+    "tests": [
+      {
+        "file": "internal/authority/server_test.go",
+        "name": "TestPolicyServerE2E"
+      },
+      {
+        "file": "internal/authority/schedule_test.go",
+        "name": "TestLeaseHandoff"
+      },
+      {
+        "file": "cmd/anf/loop_test.go",
+        "name": "TestPollRecovery"
+      },
+      {
+        "file": "internal/node/lifecycle_test.go",
+        "name": "TestOfflineDeadline"
+      },
+      {
+        "file": "internal/node/renewal_test.go",
+        "name": "TestRenewalPreservesOnlyEquivalentLiveGrant"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [
+        "C096",
+        "O070",
+        "E037"
+      ],
+      "部分相关": [
+        "C098",
+        "O006",
+        "O048",
+        "O097",
+        "O098"
+      ],
+      "缺专项": [
+        "O069"
+      ]
+    }
+  },
+  "T06": {
+    "tests": [
+      {
+        "file": "internal/proxy/revoke_test.go",
+        "name": "TestSessionsSelectiveRevoke"
+      },
+      {
+        "file": "internal/proxy/revoke_test.go",
+        "name": "TestSessionsHTTPRevokesMixedAnswerInFlight"
+      },
+      {
+        "file": "internal/node/selective_test.go",
+        "name": "TestSelectiveReload"
+      },
+      {
+        "file": "internal/proxy/trace_test.go",
+        "name": "TestRelayAuditOnRevocation"
+      }
+    ],
+    "samples": {
+      "原同类": [
+        "C019",
+        "C021"
+      ],
+      "原异义": [
+        "E071"
+      ],
+      "关键断言": [
+        "C022",
+        "C099",
+        "O085"
+      ],
+      "部分相关": [
+        "O023",
+        "O082"
+      ],
+      "缺专项": [
+        "O084"
+      ]
+    }
+  },
+  "T07": {
+    "tests": [
+      {
+        "file": "internal/node/lifecycle_test.go",
+        "name": "TestCheckpointLifecycle"
+      },
+      {
+        "file": "internal/node/lifecycle_test.go",
+        "name": "TestCleanupQuarantine"
+      },
+      {
+        "file": "internal/node/trust_test.go",
+        "name": "TestTrustMonitor"
+      },
+      {
+        "file": "internal/node/lifetime_test.go",
+        "name": "TestProcessExitRetiresOnlyItsRun"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [
+        "C028",
+        "O012",
+        "E025"
+      ],
+      "部分相关": [
+        "C030",
+        "C031",
+        "C032",
+        "C078",
+        "E003",
+        "E009",
+        "E029",
+        "E044",
+        "E045",
+        "E077",
+        "O019",
+        "O045",
+        "O047",
+        "O066",
+        "O068"
+      ],
+      "缺专项": [
+        "C026",
+        "C027",
+        "C045",
+        "O016",
+        "O018",
+        "O022",
+        "E048"
+      ]
+    }
+  },
+  "T08": {
+    "tests": [
+      {
+        "file": "internal/node/isolation_test.go",
+        "name": "TestAcceptFailureIsolation"
+      },
+      {
+        "file": "internal/node/isolation_test.go",
+        "name": "TestIsolatedListenerRecovery"
+      },
+      {
+        "file": "internal/node/lifecycle_test.go",
+        "name": "TestCheckpointFailure"
+      },
+      {
+        "file": "cmd/anf/takeover_test.go",
+        "name": "TestDriftStopsServing"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [
+        "C035",
+        "C037",
+        "O089"
+      ],
+      "关键断言": [
+        "C034",
+        "C038",
+        "C040",
+        "O102"
+      ],
+      "部分相关": [
+        "C033",
+        "C093",
+        "E075",
+        "O014",
+        "O059",
+        "O064",
+        "O067"
+      ],
+      "缺专项": [
+        "O041",
+        "O065",
+        "O074",
+        "O091",
+        "E078"
+      ]
+    }
+  },
+  "T09": {
+    "tests": [
+      {
+        "file": "internal/issuer/trust_handoff_test.go",
+        "name": "TestIssuerTrustHandoffE2E"
+      },
+      {
+        "file": "internal/node/scope_test.go",
+        "name": "TestEnvironmentException"
+      },
+      {
+        "file": "internal/node/scope_test.go",
+        "name": "TestEnvironmentRejectsEscalation"
+      },
+      {
+        "file": "internal/egress/route_test.go",
+        "name": "TestExitAdmission"
+      },
+      {
+        "file": "internal/egress/route_test.go",
+        "name": "TestExitE2E"
+      },
+      {
+        "file": "internal/issuer/trust_test.go",
+        "name": "TestTrustRotationAndKeyIdentity"
+      }
+    ],
+    "samples": {
+      "原同类": [
+        "C054"
+      ],
+      "原异义": [],
+      "关键断言": [
+        "O071",
+        "O079",
+        "O090"
+      ],
+      "部分相关": [
+        "E084",
+        "E086",
+        "O035",
+        "O038",
+        "O040"
+      ],
+      "缺专项": [
+        "O050"
+      ]
+    }
+  },
+  "T10": {
+    "tests": [
+      {
+        "file": "internal/proxy/services_test.go",
+        "name": "TestManagedCredentialBoundary"
+      },
+      {
+        "file": "internal/proxy/services_test.go",
+        "name": "TestManagedResponseContract"
+      },
+      {
+        "file": "internal/proxy/services_test.go",
+        "name": "TestManagedTLS"
+      },
+      {
+        "file": "internal/node/services_test.go",
+        "name": "TestManagedServiceRejectsMismatch"
+      },
+      {
+        "file": "internal/proxy/sse_tls_test.go",
+        "name": "TestManagedSSETLS"
+      },
+      {
+        "file": "internal/proxy/sse_test.go",
+        "name": "TestManagedSSEEcho"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [
+        "C059",
+        "C060"
+      ],
+      "关键断言": [
+        "O077",
+        "O043"
+      ],
+      "部分相关": [
+        "C051",
+        "C058",
+        "E049",
+        "O027",
+        "O030",
+        "O032",
+        "O037",
+        "O042",
+        "O044",
+        "O076",
+        "O083",
+        "O094",
+        "O095"
+      ],
+      "缺专项": [
+        "O028",
+        "O029",
+        "O031",
+        "O034",
+        "O036",
+        "O078",
+        "O092",
+        "O093",
+        "O096",
+        "E089"
+      ]
+    }
+  },
+  "T11": {
+    "tests": [
+      {
+        "file": "internal/node/audit_load_test.go",
+        "name": "TestManagerAuditPressure"
+      },
+      {
+        "file": "internal/proxy/trace_test.go",
+        "name": "TestRevocationUnderAuditLoad"
+      },
+      {
+        "file": "internal/logging/queue_test.go",
+        "name": "TestControlQueuePriorityAndLoss"
+      },
+      {
+        "file": "internal/takeover/drops_test.go",
+        "name": "TestDropReportsArePerSlotAndBounded"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [
+        "O046"
+      ],
+      "部分相关": [
+        "C088",
+        "C089",
+        "C092",
+        "E074",
+        "E088"
+      ],
+      "缺专项": [
+        "C090",
+        "O060"
+      ]
+    }
+  },
+  "T12": {
+    "tests": [
+      {
+        "file": "internal/publication/server_test.go",
+        "name": "TestPublicationE2E"
+      },
+      {
+        "file": "cmd/anf-ingress/main_test.go",
+        "name": "TestIngressRequiresConfiguration"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [
+        "E055",
+        "E061",
+        "E062",
+        "E063"
+      ],
+      "部分相关": [
+        "C071",
+        "C072",
+        "C076",
+        "C077",
+        "C079",
+        "C080",
+        "C081",
+        "E050",
+        "E052",
+        "E053",
+        "E054",
+        "E072",
+        "E090",
+        "O015",
+        "O020",
+        "O103"
+      ],
+      "缺专项": [
+        "C082",
+        "C083",
+        "C084",
+        "C085",
+        "C086",
+        "C087",
+        "O021",
+        "E051",
+        "E056",
+        "E057",
+        "E058",
+        "E059",
+        "E060",
+        "E064",
+        "E065",
+        "E066",
+        "E067",
+        "E068",
+        "E069",
+        "E070",
+        "E080"
+      ]
+    }
+  },
+  "T13": {
+    "tests": [
+      {
+        "file": "internal/proxy/relay_halfclose_test.go",
+        "name": "TestRelayHalfClose"
+      },
+      {
+        "file": "internal/proxy/limits_test.go",
+        "name": "TestFragmentedTLSAndHTTP"
+      },
+      {
+        "file": "internal/proxy/limits_test.go",
+        "name": "TestHandshakeInputAndTimeout"
+      },
+      {
+        "file": "internal/proxy/limits_test.go",
+        "name": "TestRevocationUnderHandshakeLoad"
+      },
+      {
+        "file": "internal/node/isolation_test.go",
+        "name": "TestAcceptBackoffAndRevocation"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [
+        "E036"
+      ],
+      "部分相关": [
+        "E034",
+        "E035",
+        "O033",
+        "O104"
+      ],
+      "缺专项": []
+    }
+  },
+  "T14": {
+    "tests": [
+      {
+        "file": "internal/node/delta_test.go",
+        "name": "TestDeltaPublication"
+      },
+      {
+        "file": "internal/node/shared_catalog_test.go",
+        "name": "TestSharedCatalog"
+      },
+      {
+        "file": "internal/node/shared_catalog_test.go",
+        "name": "TestSharedCatalogRejections"
+      },
+      {
+        "file": "internal/node/shared_catalog_test.go",
+        "name": "TestCatalogRetirement"
+      },
+      {
+        "file": "internal/node/rollout_test.go",
+        "name": "TestRolloutBatch"
+      },
+      {
+        "file": "internal/node/templates_test.go",
+        "name": "TestTemplateReload"
+      }
+    ],
+    "samples": {
+      "原同类": [
+        "C018"
+      ],
+      "原异义": [
+        "C049",
+        "C050",
+        "C066",
+        "C067",
+        "O003",
+        "E043"
+      ],
+      "关键断言": [
+        "C094",
+        "E040",
+        "E041",
+        "E042",
+        "E082"
+      ],
+      "部分相关": [
+        "C013",
+        "C014",
+        "C020",
+        "C029",
+        "C091",
+        "E038",
+        "E039",
+        "E047",
+        "O002",
+        "O005",
+        "O007",
+        "O008",
+        "O058",
+        "O086",
+        "O088"
+      ],
+      "缺专项": [
+        "O049",
+        "C100"
+      ]
+    }
+  },
+  "T15": {
+    "tests": [
+      {
+        "file": "internal/node/rollout_test.go",
+        "name": "TestCandidateTrial"
+      },
+      {
+        "file": "cmd/anf/rollout_test.go",
+        "name": "TestRolloutCLI"
+      },
+      {
+        "file": "internal/proxy/services_test.go",
+        "name": "TestManagedCheck"
+      },
+      {
+        "file": "internal/proxy/services_test.go",
+        "name": "TestManagedTLS"
+      },
+      {
+        "file": "internal/logging/queue_test.go",
+        "name": "TestAuditSinkFailure"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [],
+      "部分相关": [],
+      "缺专项": []
+    }
+  },
+  "T16": {
+    "tests": [
+      {
+        "file": "internal/node/exit_test.go",
+        "name": "TestExitReload"
+      },
+      {
+        "file": "internal/egress/route_test.go",
+        "name": "TestExitAdmission"
+      },
+      {
+        "file": "internal/egress/route_test.go",
+        "name": "TestExitE2E"
+      },
+      {
+        "file": "internal/proxy/trace_test.go",
+        "name": "TestPeerBoundaryAndAudit"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [
+        "O061"
+      ],
+      "部分相关": [
+        "E083",
+        "E087",
+        "O062",
+        "O075"
+      ],
+      "缺专项": [
+        "E085"
+      ]
+    }
+  },
+  "T17": {
+    "tests": [
+      {
+        "file": "internal/proxy/http2_test.go",
+        "name": "TestHTTP2Streams"
+      },
+      {
+        "file": "internal/proxy/http2_test.go",
+        "name": "TestHTTP2Revocation"
+      },
+      {
+        "file": "internal/proxy/http2_test.go",
+        "name": "TestHTTP2UpstreamALPN"
+      },
+      {
+        "file": "internal/proxy/services_test.go",
+        "name": "TestManagedTLS"
+      }
+    ],
+    "samples": {
+      "原同类": [],
+      "原异义": [],
+      "关键断言": [],
+      "部分相关": [],
+      "缺专项": []
+    }
+  }
+}

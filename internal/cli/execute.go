@@ -15,6 +15,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const helpTitle = "AgentNetFence - Network Firewall and Credential Protection for Agent Sandboxes"
+
 // ErrUsage marks command-line errors that occur before a command runs.
 var ErrUsage = errors.New("usage")
 
@@ -25,6 +27,7 @@ func Execute(ctx context.Context, root *cobra.Command, args []string, out io.Wri
 	root.SetErr(io.Discard)
 	root.SilenceUsage, root.SilenceErrors = true, true
 	root.CompletionOptions.DisableDefaultCmd = true
+	root.SetHelpTemplate(helpTitle + "\n\n" + root.HelpTemplate())
 	if len(args) == 0 {
 		return fmt.Errorf("%w: %s <command> [flags], see %s --help", ErrUsage, root.Name(), root.Name())
 	}

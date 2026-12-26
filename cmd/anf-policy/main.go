@@ -33,7 +33,7 @@ func main() {
 
 func run(ctx context.Context, args []string, out io.Writer, logger logging.Logger) error {
 	root := &cobra.Command{
-		Use: "anf-policy", Short: "Manage sandbox placement and host policy leases",
+		Use: "anf-policy", Short: "Verify sandbox assignments and issue policy leases to hosts",
 	}
 	report := func(cmd *cobra.Command, path string) error {
 		action := authority.Check

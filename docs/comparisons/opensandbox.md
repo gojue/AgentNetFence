@@ -1,6 +1,6 @@
 # OpenSandbox 的网络与凭据管控
 
-[项目首页](../../README-zh_hans.md) · [AgentNetFence 授权规则](../policy.md) · [E2B 对比](e2b.md)
+[项目首页](../../README-zh_hans.md) · [AgentNetFence 授权规则](../features/policy.md) · [E2B 对比](e2b.md)
 
 **Fast Sandbox 在 Firecracker 虚拟机外执行网络策略。** 同一 Fastlet Pod 内的 VM 可以共享出口服务，每个 VM 仍有独立的策略和凭据版本。选型前要分别确认需求是否涉及目标地址与端口、每次 HTTP 请求的站名以及凭据的使用范围。三者的执行位置和撤销时机各不相同。
 
@@ -142,11 +142,11 @@ flowchart TD
 | 撤权 | 普通网络旧流与解密连接分开处理 | 未查到旧 TCP 即时撤销保证 | 同一运行仅调整访问权限时[逐条复核旧连接](../architecture.md#更新与故障范围)，保留仍获准的连接 |
 | 值得借鉴或保留 | 策略分批、版本确认、Vault、共享资源限额 | 宿主重解析、透传兼容性 | 独立四层和域名许可，拒绝不降级 |
 
-对照依据见 [E2B 公开路径](e2b.md)、[AgentNetFence 策略语义](../policy.md)及[绑定变更处理](../../internal/node/node.go)。四层授权允许任意 TCP 字节，AgentNetFence 的逐请求检查只适用于进入域名代理的流量。
+对照依据见 [E2B 公开路径](e2b.md)、[AgentNetFence 策略语义](../features/policy.md)及[绑定变更处理](../../internal/node/node.go)。四层授权允许任意 TCP 字节，AgentNetFence 的逐请求检查只适用于进入域名代理的流量。
 
 ### 可借鉴的设计
 
-下表列出可独立验证的改进方向。当前实现与计划的区别见[路线图](../roadmap.md)。
+下表列出可独立验证的改进方向。当前实现与计划的区别见[路线图](../development/roadmap.md)。
 
 | 机制 | 对 AgentNetFence 的建议和验收重点 |
 |---|---|
@@ -157,4 +157,4 @@ flowchart TD
 | [凭据版本与轮换](https://open-sandbox.ai/guides/credential-vault) | 若需要托管凭据，绑定到运行、目标、版本及有效期。分别定义新发 Cookie、响应正文和旧会话的处理要求 |
 | [独立入站网关](https://open-sandbox.ai/architecture/fast-sandbox/networking) | 发布沙箱应用端口时先鉴权，再按租户、运行和端口解析后端。验证迁移后的当前后端和原有 WebSocket 的撤权 |
 
-**建议验收顺序**　在授权的隔离环境中，先验证同模板 VM 的来源绑定、快照恢复和槽位复用。再检查共享地址上的域名隔离、目标端口限制及代理故障时的默认拒绝。最后区分已撤权目标、同一 VM 仍获准目标和相邻 VM 的存量连接，分别观察转发决策与目标回执。AgentNetFence 已覆盖的范围见[集成测试](../testing.md)。
+**建议验收顺序**　在授权的隔离环境中，先验证同模板 VM 的来源绑定、快照恢复和槽位复用。再检查共享地址上的域名隔离、目标端口限制及代理故障时的默认拒绝。最后区分已撤权目标、同一 VM 仍获准目标和相邻 VM 的存量连接，分别观察转发决策与目标回执。AgentNetFence 已覆盖的范围见[集成测试](../development/testing.md)。

@@ -23,8 +23,8 @@ import (
 func newRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:     "anf",
-		Short:   "Inspect and enforce network policy for microVM sandboxes",
-		Example: "  anf check --config examples/slots.json\n  anf decide --config examples/slots.json --vm vm-a --dst 10.60.1.10:6379",
+		Short:   "Enforce egress policies and inject credentials for approved HTTPS requests",
+		Example: "  anf check --config examples/slots.json\n  anf preview --config examples/credentials.json\n  anf decide --config examples/slots.json --vm vm-a --dst 10.60.1.10:6379",
 	}
 	root.AddCommand(
 		cli.ConfigCommand("check", "Validate a local policy snapshot without installing it", check),
@@ -54,7 +54,7 @@ func check(cmd *cobra.Command, path string) error {
 
 func previewCommand() *cobra.Command {
 	var vm, hints string
-	cmd := cli.ConfigCommand("preview", "Show effective permissions and risks offline", func(cmd *cobra.Command, path string) error {
+	cmd := cli.ConfigCommand("preview", "Preview permissions, credential injection and risks offline", func(cmd *cobra.Command, path string) error {
 		cfg, err := node.Load(path)
 		if err != nil {
 			return err
@@ -165,7 +165,7 @@ func serveCommand() *cobra.Command {
 	var config, remote, state, inventory, socket, audit string
 	var takeover bool
 	cmd := &cobra.Command{
-		Use: "serve", Short: "Enforce local or remote policy on a Linux host",
+		Use: "serve", Short: "Enforce egress policy and protect API credentials on a Linux host",
 		Example: "  anf serve --config FILE\n  anf serve --config FILE --takeover --inventory FILE\n  anf serve --remote FILE --state FILE --takeover",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			switch audit {

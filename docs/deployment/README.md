@@ -1,10 +1,12 @@
 # 部署与调度接入
 
-[E2B 与 ANF 架构图](architecture.md#e2b-调度与网络管控) · [八个接口与时序图](api/README.md) · [OpenAPI 3.1](api/openapi.yaml) · [双宿主部署与验收](../e2e/lab/cluster/README.md)
+[E2B 与 ANF 架构图](../architecture.md#e2b-调度与网络管控) · [八个接口与时序图](../api/README.md) · [OpenAPI 3.1](../api/openapi.yaml) · [双宿主部署与验收](../../e2e/lab/cluster/README.md)
 
 控制器和宿主只支持当前的 `/v2` 网络生命周期 API。没有版本协商、旧协议回退或旧账本转换。控制器账本记录沙箱归属、已发租约和操作结果，宿主状态记录已接受的授权版本与待发回执。启动时只按当前结构校验，校验失败即停止。
 
 升级测试环境前先排空业务，同步更新控制器、模拟器、节点和 Worker。模拟器配置不接受 `protocol`，远程节点启动文件不接受 `instances`。同一环境重启时使用该环境的账本和节点状态，防止已撤销的授权重新生效。新环境使用独立的身份和空目录。
+
+首次接入先确认[运行身份与宿主网络条件](runtime.md)，再按[证书](issuer.md) → [控制面](policy-server.md) → [数据面](data-plane.md)的顺序部署。只用本地文件管理策略时，参阅[本地策略生命周期](../features/lifecycle.md)。
 
 ## 1. 准备控制器
 
@@ -14,11 +16,11 @@
 
 ## 2. 节点和本机 Worker
 
-在每台 Linux 宿主按[数据面部署](data-plane.md)准备独立的启动文件与检查点。空节点运行 `anf fetch --remote FILE` 只应读到本节点的空绑定。启动 `anf serve --remote FILE --state STATE --takeover` 并核验私有 Worker socket。先准备默认隔离的网络资源，再由 Worker 动态登记进程。具体拉取与重试见[远程策略](remote-policy.md)。
+在每台 Linux 宿主按[数据面部署](data-plane.md)准备独立的启动文件与检查点。空节点运行 `anf fetch --remote FILE` 只应读到本节点的空绑定。启动 `anf serve --remote FILE --state STATE --takeover` 并核验私有 Worker socket。先准备默认隔离的网络资源，再由 Worker 动态登记进程。具体拉取与重试见[版本、续租与故障](data-plane.md#版本续租与故障)。
 
 ## 3. 调度与可信证据
 
-依照[四个调度流程](api/README.md)发送 `create`、`pause`、`resume`、`destroy`。只有当前操作的 `active`、正确的运行与代次、匹配的策略版本和未过期的安装回执才允许交付。`202` 只代表已受理。同一请求在超时后保留原编号。已被替代的操作返回 `failed/SUPERSEDED`。
+依照[四个调度流程](../api/README.md)发送 `create`、`pause`、`resume`、`destroy`。只有当前操作的 `active`、正确的运行与代次、匹配的策略版本和未过期的安装回执才允许交付。`202` 只代表已受理。同一请求在超时后保留原编号。已被替代的操作返回 `failed/SUPERSEDED`。
 
 平台证据源在 `evidence_dir/<evidence_id>.json` 提供事先核实的独立记录。以下为暂停后的停机证据示意。
 

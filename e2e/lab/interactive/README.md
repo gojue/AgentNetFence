@@ -55,8 +55,8 @@ done
 ```
 
 - 默认 `--suite basic` 每台 10 项，覆盖 UDP 和 TCP 的 A 记录查询、两个 TCP 回显端口、HTTP GET 与 POST。单独的 `--suite https` 每台检查 2 个站名。客户端直接拨合成地址并独立设置 Host 和 SNI，避免 DNS 拒绝掩盖代理检查缺失。HTTPS 始终验签。
-- `--suite all` 每台共 12 项。先测基线，再由可信发布方为 A 增加 `beta.test`，其余规则保持不变。确认 [anf-policy](../../../docs/policy-server.md) 已供给更高版本且节点完成激活后，在上述命令中添加 `--grant-beta` 重测，预期 A 放行 10 项、拒绝 2 项，B 仍各 6 项。收回 A 的临时许可后去掉该参数，复核基线。
-- 用 `id` 比对 `origin.jsonl` 中的回显、HTTP 及 HTTPS 回执。普通 DNS 无原站业务回执。检查 [审计日志](../../../docs/audit.md) 的 VM、运行、决策、阶段与实际对端。guest 的测试 ID 与网关生成的请求编号彼此独立。授权拒绝组应无新增目标 SYN 和业务回执。不要将客户端观测单独当作验收结论。
+- `--suite all` 每台共 12 项。先测基线，再由可信发布方为 A 增加 `beta.test`，其余规则保持不变。确认 [anf-policy](../../../docs/deployment/policy-server.md) 已供给更高版本且节点完成激活后，在上述命令中添加 `--grant-beta` 重测，预期 A 放行 10 项、拒绝 2 项，B 仍各 6 项。收回 A 的临时许可后去掉该参数，复核基线。
+- 用 `id` 比对 `origin.jsonl` 中的回显、HTTP 及 HTTPS 回执。普通 DNS 无原站业务回执。检查 [审计日志](../../../docs/features/audit.md) 的 VM、运行、决策、阶段与实际对端。guest 的测试 ID 与网关生成的请求编号彼此独立。授权拒绝组应无新增目标 SYN 和业务回执。不要将客户端观测单独当作验收结论。
 
 ### 撤权时保留其他原连接
 

@@ -530,6 +530,8 @@ def main():
         os.environ.setdefault("GOCACHE", str(work / "go-build"))
         os.environ.update(GOWORK="off", GOTOOLCHAIN="local", GOPROXY="off",
                           GOFLAGS="", ANF_LAB_FIXTURES=str(work))
+        subprocess.run([sys.executable, "-B", "-m", "unittest", "test_coverage"],
+                       cwd=ROOT / "e2e", check=True)
         subprocess.run([sys.executable, "-B", "-m", "unittest", "test_renewal", "test_remote_check"],
                        cwd=ROOT / "e2e" / "approval", check=True)
         print("PASS lab lease publication and verification recovery")

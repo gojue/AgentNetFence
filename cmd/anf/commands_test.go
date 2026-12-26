@@ -20,6 +20,9 @@ func TestCommandHelp(t *testing.T) {
 		if err := run(args, &out); err != nil || !strings.Contains(out.String(), "Usage:") {
 			t.Fatalf("help for %q: %v %s", args, err, out.String())
 		}
+		if !strings.HasPrefix(out.String(), "AgentNetFence - Network Firewall and Credential Protection for Agent Sandboxes\n") {
+			t.Fatalf("missing AgentNetFence description for %q: %s", args, out.String())
+		}
 		return out.String()
 	}
 	root := help("--help")

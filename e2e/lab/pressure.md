@@ -1,6 +1,6 @@
 # 双 Firecracker 满载撤权回归
 
-[实验环境](../e2e/lab/README.md) · [回归脚本](../e2e/lab/pressure_check.py) · [审计字段](audit.md)
+[实验环境](README.md) · [回归脚本](pressure_check.py) · [审计字段](../../docs/features/audit.md)
 
 ## 实验范围与前提
 

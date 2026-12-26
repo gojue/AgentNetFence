@@ -1,6 +1,6 @@
 # E2B 的出站白名单在哪里执行
 
-[项目首页](../../README-zh_hans.md) · [AgentNetFence 授权规则](../policy.md) · [OpenSandbox 对比](opensandbox.md)
+[项目首页](../../README-zh_hans.md) · [AgentNetFence 授权规则](../features/policy.md) · [OpenSandbox 对比](opensandbox.md)
 
 **E2B 在 microVM 外执行内置出站白名单。** [E2B 的官方说明](https://e2b.dev/newsletter/2026-11-how-a-malicious-webpage-compromised-meta-muse)将执行点放在宿主。即使应用在 guest 内拥有 root 权限，宿主仍能独立决定是否向目标建立连接。选型时应确认业务能否接受 HTTPS 只检查握手中的站名，并评估策略变更后旧连接多久失效。
 
@@ -49,9 +49,9 @@ flowchart TD
 |---|---|---|
 | 默认策略与内网 | [用户规则](https://docs.e2b.dev/network/internet-access#priority-rules)默认开放公网，用户地址规则中允许优先。域名只可加入允许表。标准托管环境的私网禁区独立生效 | 有效运行的空业务白名单拒绝业务流量，平台禁区优先。允许访问的内网范围由可信宿主界定 |
 | 地址与端口 | [域名过滤](https://docs.e2b.dev/network/internet-access#domain-based-filtering)支持精确名和通配符。普通接口无法用单个 IP 允许项限定仅 TCP 6379 | 按 IP 或 CIDR 加 TCP 端口授权。地址端口与域名同时命中时，[四层授权优先](../../internal/policy/policy.go)，固定到原目标。共享地址上的其他站点也可能获得访问权 |
-| HTTPS | 普通路径透传 TLS，兼容端到端加密，代理无法逐次核对加密后的 Host 或 HTTP/2 `:authority` | 域名代理终止 TLS，逐请求核验站名并校验上游证书。客户端需信任代理 CA。默认使用 HTTP/1.1，可启用 [HTTP/2 逐流授权](../http2.md) |
+| HTTPS | 普通路径透传 TLS，兼容端到端加密，代理无法逐次核对加密后的 Host 或 HTTP/2 `:authority` | 域名代理终止 TLS，逐请求核验站名并校验上游证书。客户端需信任代理 CA。默认使用 HTTP/1.1，可启用 [HTTP/2 逐流授权](../features/protocols.md) |
 | DNS 与 UDP | 域名模式[默认放行整个 `8.8.8.8` 地址](https://docs.e2b.dev/network/internet-access#dns-when-you-filter-by-domain)，指定其他解析器也会放行整 IP。`dnsServers: []` 可取消自动例外。QUIC 和 HTTP/3 不受域名过滤保护 | 专用 DNS 只在槽位网关应答获准名称，解析不新增四层授权。业务 UDP 默认拒绝 |
-| 凭据 | [按主机变换请求头](https://docs.e2b.dev/network/internet-access#per-host-request-transforms)可以在沙箱外注入凭据，变换配置本身不授予出站权限。命中变换的 HTTPS 需要终止 TLS。自建时需核对[默认代理的 CA 接口](https://github.com/e2b-dev/runtime/blob/17530141eaf09b873dd3fe0707398891fb44c063/packages/orchestrator/pkg/tcpfirewall/proxy.go#L204-L206)和客户端信任库 | [受管 HTTPS](../managed-requests.md) 可为指定站点注入凭据并按约定过滤响应。目标服务仍须核验业务权限 |
+| 凭据 | [按主机变换请求头](https://docs.e2b.dev/network/internet-access#per-host-request-transforms)可以在沙箱外注入凭据，变换配置本身不授予出站权限。命中变换的 HTTPS 需要终止 TLS。自建时需核对[默认代理的 CA 接口](https://github.com/e2b-dev/runtime/blob/17530141eaf09b873dd3fe0707398891fb44c063/packages/orchestrator/pkg/tcpfirewall/proxy.go#L204-L206)和客户端信任库 | [受管 HTTPS](../features/credentials.md) 可为指定站点注入凭据并按约定过滤响应。目标服务仍须核验业务权限 |
 | 容量 | 槽位可池化，代理维护两段连接。产品文档列出[每沙箱 1,500 条并发出站 TCP 的上限](https://docs.e2b.dev/network/internet-access#outbound-connection-limit) | 评估并发、握手率、描述符、DNS 时延及重载延迟，不能从配额直接推算吞吐 |
 
 ## 更新策略时，哪些连接仍可能存活
@@ -62,4 +62,4 @@ flowchart TD
 
 同一次运行仅调整访问权限时，AgentNetFence [逐条复核已有连接](../architecture.md#更新与故障范围)，关闭失权或无法确认授权的连接，保留仍获准的连接。运行身份或网络入口变化时，原连接全部关闭。域名代理还会[逐请求核验](../../internal/proxy/http.go)。把这两种时机分开观察，才能判断撤权速度与业务连续性。
 
-**建议对照测试**　在获授权的测试环境中，用两个沙箱同时保持三组连接，分别对应 A 被撤权的目标、A 仍获准的目标和 B 未变化的目标。策略更新后，分别检查原连接、后续请求和新建连接，再验证配置失败及槽位复用。测试方法与范围见 [AgentNetFence 集成测试](../testing.md)。
+**建议对照测试**　在获授权的测试环境中，用两个沙箱同时保持三组连接，分别对应 A 被撤权的目标、A 仍获准的目标和 B 未变化的目标。策略更新后，分别检查原连接、后续请求和新建连接，再验证配置失败及槽位复用。测试方法与范围见 [AgentNetFence 集成测试](../development/testing.md)。

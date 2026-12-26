@@ -12,7 +12,7 @@
 | 两个 Firecracker 实例 | 各 1 vCPU、256 MiB。共用只读内核与最小 initramfs 文件，各自使用独立内存和 TAP。只通过独立 Unix 套接字向 CID 3、4 的 vsock 9000 发送实验用例 |
 | AgentNetFence | 在无公网默认路由的 ng-edge 网络空间运行，分别在 ng-slot-a 和 ng-slot-b 中接管 tap0。两个 guest 具有相同源 MAC 和 IPv4。只在槽位内加载专用规则 |
 | 目标服务 | 独立的 ng-target，地址 10.77.0.2，响应 6379 和 6380 两个 TCP 回显端口，以及 80 和 443。两个测试域名共享该地址。网关使用独立挂载空间的 hosts 文件，不修改系统 hosts 或信任库 |
-| 证书 | 此实验使用[单宿主信任模式](../../docs/issuer.md#选择客户端信任模式)。首次部署临时签发，guest 只得到本机二级 CA 和测试原站的信任锚，私钥不打包入 guest。该夹具不覆盖默认统一根的跨宿主恢复。测试原站证书仅 1 天有效，不用于长期运行 |
+| 证书 | 此实验使用[单宿主信任模式](../../docs/deployment/issuer.md#选择客户端信任模式)。首次部署临时签发，guest 只得到本机二级 CA 和测试原站的信任锚，私钥不打包入 guest。该夹具不覆盖默认统一根的跨宿主恢复。测试原站证书仅 1 天有效，不用于长期运行 |
 | 测试安全 | 不挂载宿主磁盘给 guest。Firecracker 以非 root 账户直接启动，未接入 jailer 和生产隔离编排。AgentNetFence 在实验中需有操作命名空间的特权 |
 
 ## 测试矩阵
@@ -68,7 +68,7 @@ bash ubuntu.sh vsock
 
 ## 满载和邻居隔离
 
-在手工接管的 vsock 实验恢复初始授权后，串行运行 `python3 -B pressure_check.py`。每轮让 A 用满四条连接，验证超额拒绝、两条待撤 HTTP 和两条保留 TCP，并用 B 持续发请求。三轮后恢复配置。保留 `results-pressure.json`，按[满载实验说明](../../docs/pressure.md)分别核对内部撤权时间和外部回执。协议实验使用 `ANF_CA="$PWD/ca.pem" python3 -B protocol_check.py`。完成后执行 `bash stop.sh`。
+在手工接管的 vsock 实验恢复初始授权后，串行运行 `python3 -B pressure_check.py`。每轮让 A 用满四条连接，验证超额拒绝、两条待撤 HTTP 和两条保留 TCP，并用 B 持续发请求。三轮后恢复配置。保留 `results-pressure.json`，按[满载实验说明](pressure.md)分别核对内部撤权时间和外部回执。协议实验使用 `ANF_CA="$PWD/ca.pem" python3 -B protocol_check.py`。完成后执行 `bash stop.sh`。
 
 ## 双地址与网关故障
 

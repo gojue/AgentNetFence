@@ -1,7 +1,7 @@
 // Copyright 2026 CFC4N <cfc4n.cs@gmail.com>. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-// Command anf validates policy and enforces it at host-owned MicroVM slots.
+// Command anf runs the AgentNetFence firewall and protects credentials for agent sandboxes.
 package main
 
 import (
