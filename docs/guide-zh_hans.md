@@ -97,7 +97,7 @@
 | 核对双宿主恢复 | [部署与验收](../e2e/lab/cluster/README.md) · [拓扑](../e2e/lab/cluster/README.md#双宿主部署拓扑) · [验收判据](../e2e/lab/cluster/README.md#v2-验收判据) |
 | 参与开发 | [需求](development/requirements.md) · [路线图](development/roadmap.md) · [协作规则](../AGENTS.md) · [PR 模板](../.github/pull_request_template.md) · [CI 工作流](../.github/workflows/e2e.yml) |
 
-新特性须附自动化测试。每个 PR 的每次新提交都须通过 AgentNetFence E2E。按[集成测试指南](development/testing.md#本地执行)准备三个模块的依赖后，在仓库根目录执行以下命令。
+新特性须附自动化测试。每次推送到 `master` 和每次向 PR 推送新提交都会自动运行 AgentNetFence E2E。PR 合并前必须通过检查。按[集成测试指南](development/testing.md#本地执行)准备三个模块的依赖后，在仓库根目录执行以下命令。
 
 ```sh
 python3 e2e/run.py

@@ -127,7 +127,7 @@ Most linked reference material is in Simplified Chinese.
 | Test cross-host restore | [Setup and acceptance](../e2e/lab/cluster/README.md) · [Topology](../e2e/lab/cluster/README.md#双宿主部署拓扑) · [Pass criteria](../e2e/lab/cluster/README.md#v2-验收判据) |
 | Contribute | [Requirements](development/requirements.md) · [Roadmap](development/roadmap.md) · [Contributor instructions](../AGENTS.md) · [PR template](../.github/pull_request_template.md) · [CI workflow](../.github/workflows/e2e.yml) |
 
-Add automated tests for every feature. Each new commit in a pull request must pass AgentNetFence E2E. [Prepare dependencies](development/testing.md#本地执行) for all three Go modules, then run the suite from the repository root.
+Add automated tests for every feature. AgentNetFence E2E runs on every push to `master` and on pull requests. The latest pull request revision must pass before merging. [Prepare dependencies](development/testing.md#本地执行) for all three Go modules, then run the suite from the repository root.
 
 ```sh
 python3 e2e/run.py

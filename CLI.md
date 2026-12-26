@@ -220,7 +220,7 @@ go build -trimpath -buildvcs=false -o ./anf ./cmd/anf
 
 ## 复核与构建
 
-每个 PR 的当前提交须通过 `python3 e2e/run.py`。测试依赖和证据边界见 [PR 集成测试](docs/development/testing.md)。下列命令用于单独复核。
+推送到 `master` 或向 PR 推送新提交时，CI 都会运行 `python3 e2e/run.py`。测试依赖和证据边界见 [集成测试](docs/development/testing.md)。下列命令用于单独复核。
 
 ```sh
 go mod verify

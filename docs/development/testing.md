@@ -1,10 +1,10 @@
-# AgentNetFence PR 集成测试
+# AgentNetFence 集成测试
 
 [项目首页](../../README-zh_hans.md) · [需求验收场景](requirements.md#验收场景) · [当前实现进度](roadmap.md#实现进度)
 
 [三项目网络用例与差异](../../e2e/comparisons/network-e2e.md) · [历史样本](../../e2e/comparisons/network-e2e.json) · [场景映射](../../e2e/comparisons/coverage.json)
 
-每个新特性都要有对应的测试。每次向 PR 推送新提交后，需重新运行 **AgentNetFence E2E**，只有当前版本通过才可合并。[工作流](../../.github/workflows/e2e.yml)与本地使用[同一入口](../../e2e/run.py)，无文件路径过滤。
+每个新特性都要有对应的测试。每次推送到 `master` 或更新 PR，GitHub Actions 都会自动运行 **AgentNetFence E2E**。PR 只有在当前版本通过后才可合并。[工作流](../../.github/workflows/e2e.yml)与本地使用[同一入口](../../e2e/run.py)，无文件路径过滤。
 
 ## 本地执行
 
@@ -135,10 +135,10 @@ do
 done
 ```
 
-直接运行 `go test` 时，若缺少实验材料，`TestLabMatrix` 会跳过。PR 入口会自行生成材料并对跳过的测试报错。要单独检查双沙箱通信证据，可按[离线复核说明](../../e2e/lab/policy-matrix/README.md#复核与维护)在证据副本上运行 `audit.py`。
+直接运行 `go test` 时，若缺少实验材料，`TestLabMatrix` 会跳过。E2E 入口会自行生成材料并对跳过的测试报错。要单独检查双沙箱通信证据，可按[离线复核说明](../../e2e/lab/policy-matrix/README.md#复核与维护)在证据副本上运行 `audit.py`。
 
 ## 合并要求
 
-[GitHub Actions 工作流](../../.github/workflows/e2e.yml)覆盖 PR 新建、推送新提交、重新打开、转为待评审及合并队列事件。作业使用只读仓库权限，不向检出的代码保留 Git 凭据。可对照 [GitHub 事件说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)核验触发方式。
+[GitHub Actions 工作流](../../.github/workflows/e2e.yml)在推送到 `master`、新建 PR、向 PR 推送新提交、重新打开 PR、转为待评审或进入合并队列时自动运行，也支持手动触发。作业使用只读仓库权限，不向检出的代码保留 Git 凭据。可对照 [GitHub 事件说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)核验触发方式。
 
 在 GitHub 托管时，还需在目标分支的[必需状态检查](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)中选定 `AgentNetFence E2E`，限制绕过权限。工作流文件本身无法设置远端分支保护。若使用其他 CI，保持同一入口与合并前置条件。PR 作者按[提交模板](../../.github/pull_request_template.md)记录新特性的正反例、当前提交结果、未覆盖部分和回退影响。
