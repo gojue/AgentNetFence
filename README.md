@@ -1,8 +1,21 @@
-# AgentNetFence
+<h1 align="center">AgentNetFence</h1>
 
-**Network Firewall and Credential Protection for Agent Sandboxes**
+<p align="center"><strong>Network Firewall and Credential Protection for Agent Sandboxes</strong></p>
 
-**English** · [简体中文](README-zh_hans.md) · [Compare](#sandbox-firewall-comparison) · [Quick start](#quick-start) · [Technical guide](docs/guide.md)
+<p align="center">
+  <strong>English</strong> · <a href="./README-zh_hans.md">汉字</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml"><img alt="AgentNetFence CI" src="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml/badge.svg?branch=master&amp;event=push" /></a>
+  <a href="https://github.com/gojue/AgentNetFence/releases"><img alt="Latest stable release" src="https://badgen.net/github/release/gojue/AgentNetFence/stable" /></a>
+  <a href="go.mod"><img alt="Go version" src="https://img.shields.io/github/go-mod/go-version/gojue/AgentNetFence" /></a>
+  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/github/license/gojue/AgentNetFence" /></a>
+</p>
+
+<p align="center">
+  <a href="#sandbox-firewall-comparison">Compare</a> · <a href="#quick-start">Quick start</a> · <a href="docs/guide.md">Technical guide</a>
+</p>
 
 Control which destinations and APIs each sandbox run can access. When an AI agent, script or CLI tool calls a managed HTTPS service, the host injects the credential only after approving the request and verifying the upstream certificate. The key stays outside the sandbox.
 

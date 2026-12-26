@@ -142,3 +142,17 @@ done
 [GitHub Actions 工作流](../../.github/workflows/e2e.yml)在推送到 `master`、新建 PR、向 PR 推送新提交、重新打开 PR、转为待评审或进入合并队列时自动运行，也支持手动触发。作业使用只读仓库权限，不向检出的代码保留 Git 凭据。可对照 [GitHub 事件说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)核验触发方式。
 
 在 GitHub 托管时，还需在目标分支的[必需状态检查](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)中选定 `AgentNetFence E2E`，限制绕过权限。工作流文件本身无法设置远端分支保护。若使用其他 CI，保持同一入口与合并前置条件。PR 作者按[提交模板](../../.github/pull_request_template.md)记录新特性的正反例、当前提交结果、未覆盖部分和回退影响。
+
+## 版本发布
+
+向 GitHub 推送新建的三段式版本标签（如 `v1.2.3` 或 `V1.2.3`）会触发[发布工作流](../../.github/workflows/release.yml)。各段只含十进制数字，除 `0` 外不允许前导零。分支推送、标签删除、移动旧标签和预发布后缀都不会创建正式版。
+
+工作流在标签指向的提交上运行[完整 E2E](../../.github/workflows/e2e.yml)，通过后才[构建](../../scripts/package-release.sh)并[校验](../../e2e/check_release.py)两个 Linux 归档。发布任务会再次核对校验和以及标签对应的提交。成功后可在 [GitHub Releases](https://github.com/gojue/AgentNetFence/releases) 下载 AMD64、ARM64 两个 `.tar.gz` 包及 `SHA256SUMS`。每个包包含 `anf`、`anf-policy`、`anf-ingress`、`anf-exit`、版本文件、许可证和示例配置。
+
+在仓库根目录可用以下命令试打包。需要已准备好主模块依赖。命令只写入新建的临时目录，不会创建 Git 标签或上传文件。
+
+```sh
+out=$(mktemp -d)
+bash scripts/package-release.sh v1.2.3 "$out"
+python3 e2e/check_release.py v1.2.3 "$out"
+```

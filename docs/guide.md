@@ -125,7 +125,7 @@ Most linked reference material is in Simplified Chinese.
 | Compare implementations | [E2B](comparisons/e2b.md) · [OpenSandbox](comparisons/opensandbox.md) · [Sampling method](../e2e/comparisons/network-e2e.md#取样方法) · [Sample data](../e2e/comparisons/network-e2e.json) · [Test mapping](../e2e/comparisons/coverage.json) · [Follow-up review](../e2e/comparisons/roadmap-e2e.md) |
 | Reproduce lab tests | [Test index](../e2e/README.md) · [Two sandboxes](../e2e/lab/README.md) · [SSH over vsock](../e2e/lab/interactive/README.md) · [Case generator](../e2e/lab/policy-matrix/plan.py) · [Procedure](../e2e/lab/policy-matrix/README.md) · [Ingress rules](../e2e/lab/policy-matrix/policy/ingress.nft) |
 | Test cross-host restore | [Setup and acceptance](../e2e/lab/cluster/README.md) · [Topology](../e2e/lab/cluster/README.md#双宿主部署拓扑) · [Pass criteria](../e2e/lab/cluster/README.md#v2-验收判据) |
-| Contribute | [Requirements](development/requirements.md) · [Roadmap](development/roadmap.md) · [Contributor instructions](../AGENTS.md) · [PR template](../.github/pull_request_template.md) · [CI workflow](../.github/workflows/e2e.yml) |
+| Contribute | [Requirements](development/requirements.md) · [Roadmap](development/roadmap.md) · [Contributor instructions](../AGENTS.md) · [PR template](../.github/pull_request_template.md) · [CI workflow](../.github/workflows/e2e.yml) · [Release packages](development/testing.md#版本发布) |
 
 Add automated tests for every feature. AgentNetFence E2E runs on every push to `master` and on pull requests. The latest pull request revision must pass before merging. [Prepare dependencies](development/testing.md#本地执行) for all three Go modules, then run the suite from the repository root.
 

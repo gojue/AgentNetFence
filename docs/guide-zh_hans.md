@@ -95,7 +95,7 @@
 | 核对同类方案 | [E2B](comparisons/e2b.md) · [OpenSandbox](comparisons/opensandbox.md) · [取样方法](../e2e/comparisons/network-e2e.md#取样方法) · [样本 JSON](../e2e/comparisons/network-e2e.json) · [测试映射](../e2e/comparisons/coverage.json) · [后续复核](../e2e/comparisons/roadmap-e2e.md) |
 | 复现实验 | [测试导航](../e2e/README.md) · [双沙箱](../e2e/lab/README.md) · [SSH over vsock](../e2e/lab/interactive/README.md) · [生成用例](../e2e/lab/policy-matrix/plan.py) · [实验步骤](../e2e/lab/policy-matrix/README.md) · [入口规则](../e2e/lab/policy-matrix/policy/ingress.nft) |
 | 核对双宿主恢复 | [部署与验收](../e2e/lab/cluster/README.md) · [拓扑](../e2e/lab/cluster/README.md#双宿主部署拓扑) · [验收判据](../e2e/lab/cluster/README.md#v2-验收判据) |
-| 参与开发 | [需求](development/requirements.md) · [路线图](development/roadmap.md) · [协作规则](../AGENTS.md) · [PR 模板](../.github/pull_request_template.md) · [CI 工作流](../.github/workflows/e2e.yml) |
+| 参与开发 | [需求](development/requirements.md) · [路线图](development/roadmap.md) · [协作规则](../AGENTS.md) · [PR 模板](../.github/pull_request_template.md) · [CI 工作流](../.github/workflows/e2e.yml) · [版本发布](development/testing.md#版本发布) |
 
 新特性须附自动化测试。每次推送到 `master` 和每次向 PR 推送新提交都会自动运行 AgentNetFence E2E。PR 合并前必须通过检查。按[集成测试指南](development/testing.md#本地执行)准备三个模块的依赖后，在仓库根目录执行以下命令。
 

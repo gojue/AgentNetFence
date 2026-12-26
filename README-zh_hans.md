@@ -1,8 +1,21 @@
-# AgentNetFence
+<h1 align="center">AgentNetFence</h1>
 
-**面向 Agent 沙箱的网络防火墙与凭据保护服务**
+<p align="center"><strong>面向 Agent 沙箱的网络防火墙与凭据保护服务</strong></p>
 
-[English](README.md) · **简体中文** · [方案对比](#同类沙箱防火墙对比) · [快速开始](#快速开始) · [技术指南](docs/guide-zh_hans.md)
+<p align="center">
+  <a href="./README.md">English</a> · <strong>汉字</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml"><img alt="持续集成" src="https://github.com/gojue/AgentNetFence/actions/workflows/e2e.yml/badge.svg?branch=master&amp;event=push" /></a>
+  <a href="https://github.com/gojue/AgentNetFence/releases"><img alt="最新正式版本" src="https://badgen.net/github/release/gojue/AgentNetFence/stable" /></a>
+  <a href="go.mod"><img alt="Go 版本" src="https://img.shields.io/github/go-mod/go-version/gojue/AgentNetFence" /></a>
+  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/github/license/gojue/AgentNetFence" /></a>
+</p>
+
+<p align="center">
+  <a href="#同类沙箱防火墙对比">方案对比</a> · <a href="#快速开始">快速开始</a> · <a href="docs/guide-zh_hans.md">技术指南</a>
+</p>
 
 你可以为每次沙箱运行指定允许访问的目标和 API。AI Agent、脚本或命令行工具调用受管 HTTPS 服务时，宿主先核对请求权限和上游证书，再注入对应站点的凭据。密钥无需交给沙箱。
 
