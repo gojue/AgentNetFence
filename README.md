@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./images/agentnetfence-logo.svg" alt="AgentNetFence" width="136" height="136">
+</p>
+
 <h1 align="center">AgentNetFence</h1>
 
 <p align="center"><strong>Network Firewall and Credential Protection for Agent Sandboxes</strong></p>
